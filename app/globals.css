@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+:root {
+  /* canvas compositor reads these to find next/font's hashed family names */
+  --font-script: var(--font-great-vibes), cursive;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.16 0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@theme inline {
+  --color-cream: #fbf6ee;
+  --color-paper: #fffcf7;
+  --color-plum: #3b2340;
+  --color-plum-soft: #6b5070;
+  --color-terracotta: #c8553d;
+  --color-terracotta-deep: #a8432e;
+  --color-rose: #e8a0a8;
+  --color-rose-soft: #f6dadd;
+  --color-sage: #9db59a;
+  --color-sage-deep: #5f7d5c;
+  --color-gold: #c9a24b;
+  --color-gold-soft: #f1e4c3;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-script: var(--font-great-vibes), cursive;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --shadow-soft: 0 10px 30px -12px rgb(59 35 64 / 0.25);
+  --shadow-card: 0 2px 6px rgb(59 35 64 / 0.06), 0 18px 40px -20px rgb(59 35 64 / 0.3);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  background-image: var(--paper-grain);
+  color: var(--color-plum);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-rose-soft);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.bunting-strip {
+  height: 26px;
+  background-image: url("/assets/motifs/bunting.svg");
+  background-repeat: repeat-x;
+  background-size: auto 26px;
+  background-position: center top;
+}
+
+/* Sparkle hover on primary buttons */
+.sparkle {
+  position: relative;
+  isolation: isolate;
+}
+.sparkle::before,
+.sparkle::after {
+  content: "✦";
+  content: "✦" / ""; /* decorative: empty alt text keeps it out of accessible names */
+  position: absolute;
+  font-size: 0.8rem;
+  color: var(--color-gold);
+  opacity: 0;
+  transform: scale(0.3) rotate(0deg);
+  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  pointer-events: none;
+}
+.sparkle::before {
+  top: -0.55rem;
+  right: 0.6rem;
+}
+.sparkle::after {
+  bottom: -0.5rem;
+  left: 0.8rem;
+  font-size: 0.6rem;
+  color: var(--color-rose);
+}
+.sparkle:hover::before,
+.sparkle:focus-visible::before,
+.sparkle:hover::after,
+.sparkle:focus-visible::after {
+  opacity: 1;
+  transform: scale(1) rotate(45deg);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: only the print-ready strip, sized to the paper */
+.print-only {
+  display: none;
+}
+@media print {
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-only,
+  .print-only * {
+    visibility: visible;
+  }
+  .print-only {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+  .print-only img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
