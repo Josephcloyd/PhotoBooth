@@ -65,7 +65,7 @@ test("loading screen shows the brand and GetLaunch PH logo, fades away, and does
 
   // In-app navigation keeps the page shell, so no second loading screen
   await page.getByRole("link", { name: "FAQ" }).first().click();
-  await expect(page).toHaveURL(//faq$/);
+  await expect(page).toHaveURL(/\/faq$/);
   await expect(splash).toBeHidden();
 
   // A full reload shows it again
