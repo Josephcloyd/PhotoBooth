@@ -31,7 +31,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 80px", width: 760 }}>
           <div style={{ fontSize: 40, color: "#A8432E", fontStyle: "italic" }}>Tara, picture tayo!</div>
-          <div style={{ fontSize: 84, color: "#3B2340", lineHeight: 1.02, marginTop: 10, fontWeight: 700 }}>Fiesta Booth</div>
+          <div style={{ fontSize: 72, color: "#3B2340", lineHeight: 1.02, marginTop: 10, fontWeight: 700 }}>Barrio Fiesta Booth</div>
           <div style={{ fontSize: 36, color: "#6B5070", marginTop: 18, lineHeight: 1.3 }}>
             Your fiesta photobooth, right in your browser. Free, no sign-up, photos stay on your device.
           </div>

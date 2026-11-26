@@ -57,13 +57,29 @@ export function resolvePlacements(layout: Layout, deco: Decoration, aspect: numb
       return single(0, H);
     case "bottom-right":
       return single(W, H);
+    case "rail-left-top":
+    case "rail-left-mid":
+    case "rail-left-bottom":
+    case "rail-right-top":
+    case "rail-right-mid":
+    case "rail-right-bottom": {
+      const left = Math.min(...layout.slots.map((s) => s.x));
+      const right = Math.max(...layout.slots.map((s) => s.x + s.w));
+      const top = Math.min(...layout.slots.map((s) => s.y));
+      const bottom = Math.max(...layout.slots.map((s) => s.y + s.h));
+      const x = deco.anchor.startsWith("rail-left") ? left : right;
+      const y = deco.anchor.endsWith("top") ? top : deco.anchor.endsWith("bottom") ? bottom : (top + bottom) / 2;
+      return single(x, y);
+    }
     case "slot-tl":
     case "slot-tr":
     case "slot-bl":
     case "slot-br": {
       const every = Math.max(1, deco.every ?? 1);
+      const n = layout.slots.length;
+      const only = deco.slot === "first" ? 0 : deco.slot === "last" ? n - 1 : deco.slot === "middle" ? Math.floor((n - 1) / 2) : null;
       return layout.slots
-        .filter((_, i) => i % every === 0)
+        .filter((_, i) => (only === null ? i % every === 0 : i === only))
         .map((s) => {
           const right = deco.anchor === "slot-tr" || deco.anchor === "slot-br";
           const bottom = deco.anchor === "slot-bl" || deco.anchor === "slot-br";

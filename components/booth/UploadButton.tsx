@@ -4,6 +4,7 @@ import { useRef, useState, type Dispatch } from "react";
 import type { BoothAction, BoothState } from "@/lib/booth/reducer";
 import { fileToPhoto, UploadError } from "@/lib/booth/capture";
 import { buttonClasses } from "@/components/ui/Button";
+import { useLang } from "@/lib/i18n/useLang";
 
 interface UploadButtonProps {
   state: BoothState;
@@ -14,6 +15,7 @@ interface UploadButtonProps {
 
 /** Fallback when there's no camera: fills empty slots (or the retake slot) from files. */
 export function UploadButton({ state, dispatch, onMessage, prominent = false }: UploadButtonProps) {
+  const { t } = useLang();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,7 +48,7 @@ export function UploadButton({ state, dispatch, onMessage, prominent = false }: 
     if (filled === targets.length && state.retakeIndex === null) dispatch({ type: "finishCapture" });
   }
 
-  const label = state.retakeIndex !== null ? "Upload a photo instead" : `Upload photos instead`;
+  const label = state.retakeIndex !== null ? t("cam.uploadOne") : t("cam.upload");
   return (
     <>
       <input
@@ -68,7 +70,7 @@ export function UploadButton({ state, dispatch, onMessage, prominent = false }: 
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
         </svg>
-        {busy ? "Adding photos…" : label}
+        {busy ? t("cam.uploading") : label}
         {state.retakeIndex === null && targets.length > 1 && <span className="sr-only"> (choose up to {targets.length})</span>}
       </button>
     </>

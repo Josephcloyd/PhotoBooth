@@ -29,5 +29,10 @@ export function PhotoThumb({ photo, width, height, className = "", label }: Phot
     ctx.drawImage(photo.source, sx, sy, sw, sh, 0, 0, c.width, c.height);
   }, [photo, width, height]);
 
-  return <canvas ref={ref} role="img" aria-label={label} style={{ width, height }} className={className} />;
+  // An empty label means decorative (e.g. inside a labelled filter button).
+  return label ? (
+    <canvas ref={ref} role="img" aria-label={label} style={{ width, height }} className={className} />
+  ) : (
+    <canvas ref={ref} aria-hidden="true" style={{ width, height }} className={className} />
+  );
 }

@@ -6,7 +6,7 @@ import { CtaBanner } from "@/components/home/CtaBanner";
 export const metadata: Metadata = {
   title: "Photobooth Templates",
   description:
-    "Nine hand-painted Filipino fiesta photobooth templates (Banderitas, Maria Clara, Sampaguita, Capiz Window and more), in elegant, cute, vintage and fun styles.",
+    "Fourteen Filipino fiesta photobooth templates (Bario Fiesta, Maskara Fiesta, Sayawan, Paskong Pinoy and more), in elegant, cute, vintage and fun styles.",
   alternates: { canonical: "/templates" },
 };
 

@@ -55,7 +55,7 @@ test("full flow: capture 4 shots, retake one, caption, and get every e-copy", as
 
   // Full-quality PNG at 300 DPI (2x6 in = 600x1800)
   const [png] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Download PNG/ }).click()]);
-  expect(png.suggestedFilename()).toMatch(/^fiesta-booth-.*\.png$/);
+  expect(png.suggestedFilename()).toMatch(/^barrio-fiesta-booth-.*\.png$/);
   expect(pngSize(await savedPath(png))).toEqual({ width: 600, height: 1800 });
 
   // Phone-friendly JPG

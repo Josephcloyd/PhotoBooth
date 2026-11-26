@@ -25,6 +25,8 @@ interface StripPreviewProps {
   lazy?: boolean;
   debounceMs?: number;
   logo?: EventLogo | null;
+  borderColor?: string | null;
+  topLine?: string;
 }
 
 const NO_PHOTOS: ReadonlyArray<Photo | null> = [];
@@ -44,6 +46,8 @@ export function StripPreview({
   lazy = true,
   debounceMs = 0,
   logo = null,
+  borderColor = null,
+  topLine = "",
 }: StripPreviewProps) {
   const layout = getLayout(layoutId);
   const ref = useRef<HTMLDivElement>(null);
@@ -87,6 +91,8 @@ export function StripPreview({
           scale,
           assets,
           logo,
+          borderColor,
+          topLine,
         });
         const blob = await canvasToBlob(canvas, "image/png");
         if (cancelled) return;
@@ -106,7 +112,7 @@ export function StripPreview({
         setTimeout(() => URL.revokeObjectURL(stale), 1500);
       }
     };
-  }, [visible, layout, templateSlug, photos, filterId, caption, dateText, hearts, width, debounceMs, logo]);
+  }, [visible, layout, templateSlug, photos, filterId, caption, dateText, hearts, width, debounceMs, logo, borderColor, topLine]);
 
   const aspect = `${layout.width} / ${layout.height}`;
   return (

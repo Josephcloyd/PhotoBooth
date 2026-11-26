@@ -129,6 +129,7 @@ export async function loadSession(): Promise<BoothState | null> {
       showDate: meta.showDate,
       hearts: meta.hearts,
       stickers: meta.stickers,
+      borderColor: meta.borderColor,
     };
   } catch {
     await clearSession();

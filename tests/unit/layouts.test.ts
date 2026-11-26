@@ -53,3 +53,25 @@ describe("layouts", () => {
     expect(() => getLayout("nope")).toThrow(/Unknown layout/);
   });
 });
+
+describe("layouts.json shape", () => {
+  const isRect = (r: unknown) =>
+    typeof r === "object" && r !== null && ["x", "y", "w", "h"].every((k) => typeof (r as Record<string, unknown>)[k] === "number");
+
+  test("every entry has the fields the app relies on", () => {
+    for (const l of LAYOUTS) {
+      expect([2, 4, 6]).toContain(l.cuts);
+      expect(["portrait", "landscape"]).toContain(l.orientation);
+      expect(Number.isInteger(l.width) && l.width > 0).toBe(true);
+      expect(Number.isInteger(l.height) && l.height > 0).toBe(true);
+      expect(typeof l.printTwoUp).toBe("boolean");
+      expect(isRect(l.header) && isRect(l.footer)).toBe(true);
+      expect(l.slots.every(isRect)).toBe(true);
+      for (const s of l.slots) expect(s.w > 0 && s.h > 0).toBe(true);
+    }
+  });
+
+  test("ids are unique", () => {
+    expect(new Set(LAYOUTS.map((l) => l.id)).size).toBe(LAYOUTS.length);
+  });
+});

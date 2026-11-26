@@ -6,29 +6,6 @@ export type CameraError = "denied" | "notfound" | "busy" | "insecure" | "unknown
 export type CameraStatus = "idle" | "starting" | "ready" | "error";
 export type Facing = "user" | "environment";
 
-export const CAMERA_ERROR_COPY: Record<CameraError, { title: string; body: string }> = {
-  denied: {
-    title: "Camera access was blocked",
-    body: "Tap the camera icon in your address bar and choose “Allow”, then try again. Or upload photos from your gallery instead.",
-  },
-  notfound: {
-    title: "We couldn't find a camera",
-    body: "This device doesn't seem to have a camera we can use. You can still make a strip by uploading photos.",
-  },
-  busy: {
-    title: "Your camera is busy",
-    body: "Another app or tab may be using it (Zoom, Meet, another browser tab). Close it and try again.",
-  },
-  insecure: {
-    title: "Camera needs a secure connection",
-    body: "This page was opened with http://, and phones only allow the camera on secure https:// pages. Open the https:// link to the booth instead, or upload photos from your gallery.",
-  },
-  unknown: {
-    title: "The camera didn't start",
-    body: "Something went wrong while starting the camera. Try again, or upload photos instead.",
-  },
-};
-
 function classify(err: unknown): CameraError {
   const name = err instanceof DOMException || err instanceof Error ? err.name : "";
   if (name === "NotAllowedError" || name === "SecurityError") return "denied";

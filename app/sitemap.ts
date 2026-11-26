@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/templates", priority: 0.8, changeFrequency: "weekly" },
     { path: "/how-it-works", priority: 0.6, changeFrequency: "monthly" },
     { path: "/faq", priority: 0.5, changeFrequency: "monthly" },
+    { path: "/event", priority: 0.6, changeFrequency: "monthly" },
   ];
   return routes.map((r) => ({
     url: `${SITE.url}${r.path}`,

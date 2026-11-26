@@ -36,7 +36,8 @@ export function paperTexture(p: Paint, tint = "rgba(201,162,75,0.07)", speckle =
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  const dots = Math.round((W * H) / 700);
+  // Grain is sub-pixel at thumbnail sizes, so draw fewer specks there.
+  const dots = Math.round(((W * H) / 700) * Math.min(1, p.scale * 1.5));
   for (let i = 0; i < dots; i++) {
     ctx.fillStyle = rand() > 0.5 ? `rgba(90,60,40,${speckle * rand()})` : `rgba(255,255,255,${speckle * 2 * rand()})`;
     ctx.fillRect(rand() * W, rand() * H, 1 + rand() * 1.5, 1 + rand() * 1.5);

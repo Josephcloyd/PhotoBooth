@@ -7,20 +7,13 @@
  *  - the website (exported to /public/assets/motifs by scripts/export-motifs.ts)
  */
 
-export const PALETTE = {
-  cream: "#FBF6EE",
-  plum: "#3B2340",
-  terracotta: "#C8553D",
-  rose: "#E8A0A8",
-  sage: "#9DB59A",
-  gold: "#C9A24B",
-  sky: "#9CC3D5",
-  lilac: "#B9A3D0",
-  butter: "#F3D98B",
-  mint: "#BFE3CF",
-} as const;
+import { PALETTE, circ, ell, halo, leaf, line, wash } from "./motifKit.ts";
+import { FIESTA_MOTIFS, type FiestaMotifId } from "./motifsFiesta.ts";
+
+export { PALETTE };
 
 export type MotifId =
+  | FiestaMotifId
   | "bunting"
   | "sampaguita"
   | "budGarland"
@@ -46,40 +39,13 @@ export type MotifId =
   | "poinsettia"
   | "bell";
 
-interface MotifDef {
+export interface MotifDef {
   w: number;
   h: number;
   body: string;
   /** Displacement strength for the wash filter. */
   wobble?: number;
 }
-
-/* ---------- tiny drawing helpers ---------- */
-
-const wash = (d: string, fill: string, edge: string, op = 0.85, sw = 1.3) =>
-  `<path d="${d}" fill="${fill}" fill-opacity="${op}" stroke="${edge}" stroke-opacity=".55" stroke-width="${sw}" stroke-linejoin="round"/>`;
-
-const circ = (cx: number, cy: number, r: number, fill: string, edge = fill, op = 0.85) =>
-  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="${edge}" stroke-opacity=".5" stroke-width="1.1"/>`;
-
-const line = (d: string, color: string, w = 1.4, op = 0.8) =>
-  `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-
-const ell = (cx: number, cy: number, rx: number, ry: number, rot: number, fill: string, edge: string, op = 0.85) =>
-  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="${fill}" fill-opacity="${op}" stroke="${edge}" stroke-opacity=".5" stroke-width="1.1"/>`;
-
-/** Soft pigment bloom behind a shape (the "wet edge" halo of watercolor). */
-const halo = (cx: number, cy: number, rx: number, ry: number, color: string, op = 0.1) =>
-  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${color}" opacity="${op}"/>`;
-
-const leaf = (x: number, y: number, len: number, rot: number, fill: string = PALETTE.sage) =>
-  `<g transform="translate(${x} ${y}) rotate(${rot})">${wash(
-    `M0 0 Q${len * 0.5} ${-len * 0.38} ${len} 0 Q${len * 0.5} ${len * 0.38} 0 0Z`,
-    fill,
-    "#6F8C6C",
-    0.8,
-    1,
-  )}${line(`M2 0 L${len * 0.85} 0`, "#6F8C6C", 0.7, 0.5)}</g>`;
 
 function roseAt(cx: number, cy: number, r: number): string {
   const outer = [0, 72, 144, 216, 288]
@@ -476,6 +442,7 @@ export const MOTIFS: Record<MotifId, MotifDef> = {
   parol: { w: 90, h: 122, body: parolBody(), wobble: 2 },
   poinsettia: { w: 80, h: 80, body: poinsettiaBody(), wobble: 2 },
   bell: { w: 64, h: 68, body: bellBody(), wobble: 1.5 },
+  ...FIESTA_MOTIFS,
 };
 
 export const MOTIF_IDS = Object.keys(MOTIFS) as MotifId[];

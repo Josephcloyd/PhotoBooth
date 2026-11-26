@@ -65,7 +65,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
 export function stripFilename(ext: string, suffix = "", now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-  return `fiesta-booth-${stamp}${suffix ? `-${suffix}` : ""}.${ext}`;
+  return `barrio-fiesta-booth-${stamp}${suffix ? `-${suffix}` : ""}.${ext}`;
 }
 
 export function formatStampDate(date = new Date()): string {

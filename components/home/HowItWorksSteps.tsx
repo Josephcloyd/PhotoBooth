@@ -18,7 +18,7 @@ export const STEPS: ReadonlyArray<{ title: string; body: string; tint: string; i
   },
   {
     title: "Pick a template",
-    body: "Banderitas, Maria Clara, Capiz Window… nine hand-painted fiesta looks.",
+    body: "Bario Fiesta, Sayawan, Maria Clara… fourteen fiesta looks.",
     tint: "bg-gold/30",
     icon: (
       <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" {...ICON}>

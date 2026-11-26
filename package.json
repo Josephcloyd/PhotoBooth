@@ -13,17 +13,20 @@
     "prebuild": "node scripts/export-motifs.mts",
     "typecheck": "tsc --noEmit",
     "dev:phone": "next dev --experimental-https -H 0.0.0.0 -p 3443",
-    "phone": "node scripts/phone-https.mjs"
+    "phone": "node scripts/phone-https.mjs",
+    "showcase": "node scripts/render-showcase.mjs",
+    "art": "node scripts/rasterize-art.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",
+    "gifenc": "^1.0.3",
     "jszip": "^3.10.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "^4.6.7"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.2",
@@ -31,6 +34,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "^13.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.1"

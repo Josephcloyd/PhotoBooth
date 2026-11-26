@@ -17,8 +17,8 @@ test("every page has a title, one h1, and no console errors", async ({ page }) =
 test("templates page filters by style and links to the booth", async ({ page }) => {
   await page.goto("/templates");
   await page.getByRole("button", { name: "Vintage", exact: true }).click();
-  await expect(page.getByRole("link", { name: /Use the .* template/ })).toHaveCount(1);
-  await page.getByRole("link", { name: "Use the Plaza Vintage template" }).click();
+  await expect(page.getByRole("link", { name: /Use this template/ })).toHaveCount(1);
+  await page.getByRole("link", { name: "Use this template: Plaza Vintage" }).click();
   await expect(page).toHaveURL(/\/booth\?template=plaza-vintage/);
 });
 
@@ -52,4 +52,40 @@ test("SEO files are served", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
   const og = await request.get("/opengraph-image");
   expect(og.headers()["content-type"]).toContain("image/png");
+});
+
+test("loading screen shows the brand and GetLaunch PH logo, fades away, and doesn't replay on in-app navigation", async ({ page }) => {
+  await page.goto("/");
+  const splash = page.locator(".splash");
+  await expect(splash).toBeVisible();
+  await expect(splash).toContainText("Barrio Fiesta");
+  await expect(splash).toContainText(/Powered by/i);
+  await expect(splash.locator(`img[alt="GetLaunch PH"]`)).toBeVisible();
+  await expect(splash).toBeHidden({ timeout: 8_000 });
+
+  // In-app navigation keeps the page shell, so no second loading screen
+  await page.getByRole("link", { name: "FAQ" }).first().click();
+  await expect(page).toHaveURL(//faq$/);
+  await expect(splash).toBeHidden();
+
+  // A full reload shows it again
+  await page.reload();
+  await expect(splash).toBeVisible();
+  await expect(splash).toBeHidden({ timeout: 8_000 });
+});
+
+test("footer credits GetLaunch PH with a safe link to getlaunchph.com", async ({ page }) => {
+  await page.goto("/");
+  const link = page.getByRole("contentinfo").getByRole("link", { name: /Powered by GetLaunch PH/ });
+  await expect(link.locator(`img[alt="GetLaunch PH"]`)).toBeVisible();
+  await expect(link).toHaveAttribute("href", "https://getlaunchph.com");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(page.getByRole("contentinfo")).toContainText(/Powered by\s*GetLaunch PH/i);
+});
+
+test("site is branded Barrio Fiesta Booth", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Barrio Fiesta Booth/);
+  await expect(page.getByRole("link", { name: /Barrio Fiesta Booth home/ }).first()).toBeVisible();
 });

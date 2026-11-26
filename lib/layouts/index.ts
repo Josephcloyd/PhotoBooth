@@ -1,36 +1,35 @@
-import { z } from "zod";
 import raw from "./layouts.json";
 
-const rectSchema = z.object({
-  x: z.number().nonnegative(),
-  y: z.number().nonnegative(),
-  w: z.number().positive(),
-  h: z.number().positive(),
-});
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
-const layoutSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  cuts: z.union([z.literal(2), z.literal(4), z.literal(6)]),
-  orientation: z.enum(["portrait", "landscape"]),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  inches: z.string(),
-  header: rectSchema,
-  footer: rectSchema,
-  slots: z.array(rectSchema).min(1),
-  printTwoUp: z.boolean(),
-});
+export type Orientation = "portrait" | "landscape";
+export type CutCount = 2 | 4 | 6;
 
-export type Rect = z.infer<typeof rectSchema>;
-export type Layout = z.infer<typeof layoutSchema>;
-export type Orientation = Layout["orientation"];
-export type CutCount = Layout["cuts"];
+export interface Layout {
+  id: string;
+  label: string;
+  cuts: CutCount;
+  orientation: Orientation;
+  width: number;
+  height: number;
+  inches: string;
+  header: Rect;
+  footer: Rect;
+  slots: Rect[];
+  printTwoUp: boolean;
+}
 
-/** Validated at import time so a bad JSON edit fails loudly in dev/build. */
-export const LAYOUTS: readonly Layout[] = Object.freeze(
-  z.object({ layouts: z.array(layoutSchema) }).parse(raw).layouts,
-);
+/**
+ * Layout geometry lives in layouts.json (our own file). Its shape and
+ * geometry are verified by tests/unit/layouts.test.ts, so no runtime
+ * validation library ships to the browser.
+ */
+export const LAYOUTS: readonly Layout[] = Object.freeze((raw as { layouts: Layout[] }).layouts);
 
 export const CUT_OPTIONS: readonly CutCount[] = [2, 4, 6];
 

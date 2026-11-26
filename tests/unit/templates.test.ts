@@ -78,3 +78,41 @@ describe("motifs", () => {
     }
   });
 });
+
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { SHOWCASE_LAYOUTS, showcaseSrc } from "@/lib/showcase";
+
+describe("pre-rendered showcase images", () => {
+  test("every template has its marketing images (run `npm run showcase` after adding one)", () => {
+    for (const t of TEMPLATES) {
+      for (const l of SHOWCASE_LAYOUTS) {
+        expect(existsSync(join(process.cwd(), "public", showcaseSrc(t.slug, l))), `${t.slug} ${l}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("pre-rasterized website art", () => {
+  test("every motif has a WebP raster (run `npm run motifs && npm run art` after changing one)", () => {
+    for (const id of MOTIF_IDS) {
+      expect(existsSync(join(process.cwd(), "public", "assets", "motifs-raster", `${id}.webp`)), id).toBe(true);
+    }
+    expect(existsSync(join(process.cwd(), "public", "assets", "paper-grain.webp"))).toBe(true);
+  });
+});
+
+describe("rail anchors", () => {
+  test("hug the left/right edge of the photo area at top, middle and bottom", () => {
+    const layout = getLayout("6-portrait");
+    const left = Math.min(...layout.slots.map((s) => s.x));
+    const right = Math.max(...layout.slots.map((s) => s.x + s.w));
+    const bottom = Math.max(...layout.slots.map((s) => s.y + s.h));
+    const [lb] = resolvePlacements(layout, { motif: "heart", anchor: "rail-left-bottom", size: 0.1 }, 1);
+    const [rm] = resolvePlacements(layout, { motif: "heart", anchor: "rail-right-mid", size: 0.1 }, 1);
+    expect(lb).toMatchObject({ cx: left, cy: bottom });
+    expect(rm.cx).toBe(right);
+    // never in the middle column of a grid
+    expect(rm.cx).toBeGreaterThan(layout.width * 0.8);
+  });
+});

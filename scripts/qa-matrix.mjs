@@ -17,7 +17,7 @@ for (let attempt = 0; attempt < 40; attempt++) {
     await new Promise((r) => setTimeout(r, 2000));
   }
 }
-await page.waitForFunction(() => document.querySelectorAll("section img").length >= 54, null, { timeout: 120_000 });
+await page.waitForFunction(() => document.querySelectorAll("section img").length >= 6 * document.querySelectorAll("section").length, null, { timeout: 120_000 });
 await page.waitForTimeout(1000);
 const sections = await page.$$("section");
 for (let i = 0; i < sections.length; i++) await sections[i].screenshot({ path: `${out}/mx${i}.png` });

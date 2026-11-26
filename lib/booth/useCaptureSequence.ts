@@ -8,6 +8,8 @@ export type CountdownSeconds = (typeof COUNTDOWN_OPTIONS)[number];
 
 const PAUSE_BETWEEN_SHOTS_MS = 900;
 const FLASH_MS = 380;
+/** How long the selfie light shines before the shot, so the camera can adjust exposure. */
+const FILL_LIGHT_LEAD_MS = 260;
 
 class Cancelled extends Error {}
 
@@ -26,22 +28,25 @@ interface SequenceOptions {
   seconds: CountdownSeconds;
   sound: boolean;
   /** Takes the shot for slot `index`. Throwing stops the sequence. */
-  capture: (index: number) => void;
+  capture: (index: number) => void | Promise<void>;
+  /** Light the screen white just before each shot (front-camera fill light). */
+  fillLight?: boolean;
   onDone: () => void;
   onError: (message: string) => void;
 }
 
 /** Countdown → flash → shutter → capture, repeated for each target slot. */
-export function useCaptureSequence({ seconds, sound, capture, onDone, onError }: SequenceOptions) {
+export function useCaptureSequence({ seconds, sound, capture, onDone, onError, fillLight = false }: SequenceOptions) {
   const [running, setRunning] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [flash, setFlash] = useState(0);
   const [current, setCurrent] = useState<number | null>(null);
+  const [fill, setFill] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
-  const latest = useRef({ capture, onDone, onError, sound });
+  const latest = useRef({ capture, onDone, onError, sound, fillLight });
 
   useEffect(() => {
-    latest.current = { capture, onDone, onError, sound };
+    latest.current = { capture, onDone, onError, sound, fillLight };
   });
 
   const cancel = useCallback(() => {
@@ -66,9 +71,17 @@ export function useCaptureSequence({ seconds, sound, capture, onDone, onError }:
             await wait(1000, ctrl.signal);
           }
           setCount(null);
-          setFlash((f) => f + 1);
+          if (latest.current.fillLight) {
+            setFill(true);
+            await wait(FILL_LIGHT_LEAD_MS, ctrl.signal);
+          }
           if (latest.current.sound) playShutter();
-          latest.current.capture(targets[k]);
+          try {
+            await latest.current.capture(targets[k]);
+          } finally {
+            setFill(false);
+          }
+          setFlash((f) => f + 1);
           await wait(k < targets.length - 1 ? PAUSE_BETWEEN_SHOTS_MS : FLASH_MS, ctrl.signal);
         }
         latest.current.onDone();
@@ -81,10 +94,11 @@ export function useCaptureSequence({ seconds, sound, capture, onDone, onError }:
         setRunning(false);
         setCount(null);
         setCurrent(null);
+        setFill(false);
       }
     },
     [seconds],
   );
 
-  return { running, count, flash, current, start, cancel };
+  return { running, count, flash, current, fill, start, cancel };
 }

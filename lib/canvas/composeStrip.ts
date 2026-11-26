@@ -26,6 +26,10 @@ export interface ComposeInput {
   logo?: EventLogo | null;
   /** Guest-placed stickers, drawn on top of everything except the caption. */
   stickers?: ReadonlyArray<Sticker>;
+  /** Guest-chosen border colour (null = template default). */
+  borderColor?: string | null;
+  /** Small credit line at the top of the strip, e.g. "BY: GETLAUNCH.PH" (event mode). */
+  topLine?: string;
 }
 
 export interface EventLogo {
@@ -133,7 +137,14 @@ function filteredPhoto(photo: Photo, filterId: FilterId, pxW: number, pxH: numbe
   return c;
 }
 
-function makePaint(ctx: CanvasRenderingContext2D, layout: Layout, assets: StripAssets, seed: number): Paint {
+function makePaint(
+  ctx: CanvasRenderingContext2D,
+  layout: Layout,
+  assets: StripAssets,
+  seed: number,
+  scale: number,
+  borderColor: string | null,
+): Paint {
   const unit = Math.min(layout.width, layout.height);
   return {
     ctx,
@@ -141,6 +152,10 @@ function makePaint(ctx: CanvasRenderingContext2D, layout: Layout, assets: StripA
     H: layout.height,
     unit,
     layout,
+    scale,
+    borderColor,
+    year: String(new Date().getFullYear()),
+    fonts: assets.fonts,
     rand: mulberry32(seed),
     motif: (id: MotifId, cx: number, cy: number, width: number, opts = {}) => {
       const img = assets.motifs.get(id);
@@ -240,11 +255,16 @@ function drawCaption(p: Paint, input: ComposeInput): void {
   const { template, layout, assets } = input;
   const { footer } = layout;
   const cap = template.caption;
-  const text = input.caption.trim() || cap.defaultText;
+  const raw = input.caption.trim() || cap.defaultText;
+  const text = cap.uppercase ? raw.toUpperCase() : raw;
   const maxW = W * (hasFooterSideDecor(template.decorations) ? 0.56 : 0.84);
   const family = assets.fonts[cap.font];
   const fontFor = (s: number) =>
-    cap.font === "script" ? `${s}px ${family}` : cap.font === "serif" ? `italic 600 ${s}px ${family}` : `700 ${s}px ${family}`;
+    cap.font === "script" || cap.font === "typewriter"
+      ? `${s}px ${family}`
+      : cap.font === "serif"
+        ? `italic 600 ${s}px ${family}`
+        : `700 ${s}px ${family}`;
   const base = Math.min(footer.h * (cap.font === "script" ? 0.34 : 0.24), unit * (cap.font === "script" ? 0.11 : 0.075));
   const hasDate = Boolean(input.dateText);
   const cy = footer.y + footer.h * (hasDate ? 0.42 : 0.5);
@@ -252,12 +272,30 @@ function drawCaption(p: Paint, input: ComposeInput): void {
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  const size = fitFont(ctx, text, fontFor, base, maxW);
+  if (cap.box) {
+    const textW = ctx.measureText(text).width;
+    const padX = size * 0.9;
+    const boxW = Math.min(W * 0.86, Math.max(textW + padX * 2, W * 0.5));
+    const boxH = size * (hasDate ? 2.7 : 1.9);
+    const boxY = cy - size * 0.95;
+    ctx.save();
+    ctx.fillStyle = cap.box.fill;
+    roundRectPath(ctx, { x: (W - boxW) / 2, y: boxY, w: boxW, h: boxH }, size * 0.25);
+    ctx.fill();
+    if (cap.box.stroke) {
+      ctx.strokeStyle = cap.box.stroke;
+      ctx.lineWidth = Math.max(1.5, unit * 0.004);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   ctx.fillStyle = cap.color;
-  fitFont(ctx, text, fontFor, base, maxW);
+  ctx.font = fontFor(size);
   ctx.fillText(text, W / 2, cy);
 
   if (hasDate && input.dateText) {
-    const dateSize = fitFont(ctx, input.dateText.toUpperCase(), (s) => `600 ${s}px ${assets.fonts.sans}`, Math.min(footer.h * 0.085, unit * 0.026), maxW);
+    const dateSize = fitFont(ctx, input.dateText.toUpperCase(), (s) => (cap.font === "typewriter" ? `${s}px ${assets.fonts.typewriter}` : `600 ${s}px ${assets.fonts.sans}`), Math.min(footer.h * 0.085, unit * 0.026), maxW);
     ctx.fillStyle = cap.dateColor ?? cap.color;
     ctx.globalAlpha = 0.9;
     if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${dateSize * 0.18}px`;
@@ -277,11 +315,12 @@ export function composeStrip(input: ComposeInput): HTMLCanvasElement {
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
 
-  const p = makePaint(ctx, layout, input.assets, hashString(template.slug + layout.id));
+  const p = makePaint(ctx, layout, input.assets, hashString(template.slug + layout.id), scale, input.borderColor ?? null);
 
   ctx.fillStyle = template.background.color;
   ctx.fillRect(0, 0, layout.width, layout.height);
   template.background.paint?.(p);
+  drawBorderBand(p, template);
   const hasLogo = Boolean(input.logo);
   drawDecorations(p, template, "under", hasLogo);
   layout.slots.forEach((rect, i) => drawSlot(p, input, rect, i));
@@ -292,7 +331,37 @@ export function composeStrip(input: ComposeInput): HTMLCanvasElement {
     p.motif(st.motif, st.x * layout.width, st.y * layout.height, st.size * p.unit, { rotate: st.rotate });
   }
   drawCaption(p, input);
+  if (input.topLine?.trim()) drawTopLine(p, input);
   return canvas;
+}
+
+/** Outer border band in the template colour, or the guest's chosen colour. */
+function drawBorderBand(p: Paint, template: TemplateConfig): void {
+  if (template.customBorder) return;
+  const color = p.borderColor ?? template.border?.color;
+  if (!color) return;
+  const w = (template.border?.width ?? 0.03) * p.unit;
+  const { ctx, W, H } = p;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = w;
+  ctx.strokeRect(w / 2, w / 2, W - w, H - w);
+  ctx.restore();
+}
+
+/** Typewriter credit line near the top edge, centred. */
+function drawTopLine(p: Paint, input: ComposeInput): void {
+  const { ctx, W, unit, layout } = p;
+  const text = (input.topLine ?? "").trim().toUpperCase();
+  const size = Math.min(unit * 0.03, layout.header.h * 0.16);
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = input.template.caption.color;
+  const fitted = fitFont(ctx, text, (s) => `${s}px ${input.assets.fonts.typewriter}`, size, W * 0.8);
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${fitted * 0.12}px`;
+  ctx.fillText(text, W / 2, layout.header.y + Math.max(unit * 0.035, layout.header.h * 0.14));
+  ctx.restore();
 }
 
 /** Fits the event logo inside the header zone, centered, on a soft round backing. */

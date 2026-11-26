@@ -1,6 +1,7 @@
 "use client";
 
-import { STEPS, STEP_LABELS, type Step } from "@/lib/booth/reducer";
+import { STEPS, type Step } from "@/lib/booth/reducer";
+import { useLang } from "@/lib/i18n/useLang";
 
 interface StepperProps {
   current: Step;
@@ -9,6 +10,7 @@ interface StepperProps {
 }
 
 export function Stepper({ current, isReachable, onSelect }: StepperProps) {
+  const { t } = useLang();
   const currentIdx = STEPS.indexOf(current);
   return (
     <nav aria-label="Booth progress">
@@ -32,7 +34,7 @@ export function Stepper({ current, isReachable, onSelect }: StepperProps) {
                       ? "scale-110 border-terracotta-deep bg-terracotta-deep text-cream shadow-soft"
                       : done
                         ? "border-sage-deep bg-sage/30 text-sage-deep group-enabled:group-hover:bg-sage/50"
-                        : "border-plum/20 bg-paper text-plum/50"
+                        : "border-plum/20 bg-paper text-plum-soft"
                   }`}
                 >
                   {done ? (
@@ -45,7 +47,7 @@ export function Stepper({ current, isReachable, onSelect }: StepperProps) {
                 </span>
                 <span className={`text-xs font-bold sm:text-sm ${active ? "text-terracotta-deep" : "text-plum/70"}`}>
                   <span className="sr-only">Step {i + 1}: </span>
-                  {STEP_LABELS[step]}
+                  {t(`step.${step}`)}
                   {done && <span className="sr-only"> (done)</span>}
                 </span>
               </button>

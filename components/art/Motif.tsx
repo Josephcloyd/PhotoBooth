@@ -9,24 +9,25 @@ interface MotifProps {
   height?: number;
   alt?: string;
   className?: string;
-  priority?: boolean;
+  /** Above-the-fold image: load immediately with high priority (Next 16 replaces `priority`). */
+  eager?: boolean;
 }
 
-/** A static watercolor motif from /public/assets/motifs (lazy by default). */
-export function Motif({ id, width: w, height: h, alt = "", className, priority }: MotifProps) {
+/** A watercolor motif, pre-rasterized to WebP (lazy by default, resized per device). */
+export function Motif({ id, width: w, height: h, alt = "", className, eager = false }: MotifProps) {
   const m = MOTIFS[id];
   const width = w ?? Math.round(((h ?? 100) * m.w) / m.h);
   const height = h ?? Math.round((width * m.h) / m.w);
   return (
     <Image
-      src={`/assets/motifs/${id}.svg`}
+      src={`/assets/motifs-raster/${id}.webp`}
       width={width}
       height={height}
       alt={alt}
       aria-hidden={alt ? undefined : true}
       className={className}
-      priority={priority}
-      unoptimized
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       draggable={false}
     />
   );

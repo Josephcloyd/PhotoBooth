@@ -1,6 +1,7 @@
 import { findLayout } from "@/lib/layouts";
 import type { FilterId } from "@/lib/filters";
 import type { MotifId } from "@/lib/templates/motifs";
+import { isBorderColor } from "@/lib/templates/borders";
 
 export const STEPS = ["layout", "template", "camera", "review"] as const;
 export type Step = (typeof STEPS)[number];
@@ -55,6 +56,8 @@ export interface BoothState {
   showDate: boolean;
   hearts: boolean;
   stickers: ReadonlyArray<Sticker>;
+  /** Guest-chosen border colour (a BORDER_COLORS hex), or null for the template default. */
+  borderColor: string | null;
 }
 
 export type BoothAction =
@@ -74,6 +77,7 @@ export type BoothAction =
   | { type: "addSticker"; motif: StickerMotif; id: string }
   | { type: "updateSticker"; id: string; patch: Partial<Pick<Sticker, "x" | "y" | "size" | "rotate">> }
   | { type: "removeSticker"; id: string }
+  | { type: "setBorderColor"; color: string | null }
   /** Replaces everything, e.g. resuming a saved session or resetting in event mode. */
   | { type: "restore"; state: BoothState };
 
@@ -92,6 +96,7 @@ export function initialBoothState(preset: { templateSlug?: string | null } = {})
     showDate: true,
     hearts: true,
     stickers: [],
+    borderColor: null,
   };
 }
 
@@ -195,6 +200,9 @@ export function boothReducer(state: BoothState, action: BoothAction): BoothState
       };
     case "updateSticker":
       return { ...state, stickers: state.stickers.map((st) => (st.id === action.id ? patchSticker(st, action.patch) : st)) };
+    case "setBorderColor":
+      if (action.color !== null && !isBorderColor(action.color)) return state;
+      return { ...state, borderColor: action.color };
     case "removeSticker":
       return { ...state, stickers: state.stickers.filter((st) => st.id !== action.id) };
     case "takeAnother":

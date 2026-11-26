@@ -6,6 +6,7 @@ export interface CanvasFonts {
   script: string;
   serif: string;
   sans: string;
+  typewriter: string;
 }
 
 let motifPromise: Promise<MotifImages> | null = null;
@@ -39,6 +40,7 @@ const FALLBACK_FONTS: CanvasFonts = {
   script: "cursive",
   serif: "Georgia, serif",
   sans: "system-ui, sans-serif",
+  typewriter: "'Courier New', monospace",
 };
 
 let fontsPromise: Promise<CanvasFonts> | null = null;
@@ -57,6 +59,7 @@ export function loadCanvasFonts(): Promise<CanvasFonts> {
         script: read("--font-script", FALLBACK_FONTS.script),
         serif: read("--font-serif", FALLBACK_FONTS.serif),
         sans: read("--font-sans", FALLBACK_FONTS.sans),
+        typewriter: read("--font-typewriter", FALLBACK_FONTS.typewriter),
       };
       try {
         await Promise.all([
@@ -65,6 +68,7 @@ export function loadCanvasFonts(): Promise<CanvasFonts> {
           document.fonts.load(`600 64px ${fonts.serif}`),
           document.fonts.load(`700 64px ${fonts.sans}`),
           document.fonts.load(`600 64px ${fonts.sans}`),
+          document.fonts.load(`64px ${fonts.typewriter}`),
         ]);
       } catch {
         // Fonts are decorative here; the fallback stack still renders legibly.

@@ -20,6 +20,7 @@ import {
   woodGrain,
 } from "./painters";
 import type { TemplateCategory, TemplateConfig } from "./types";
+import { FIESTA_TEMPLATES } from "./fiestaTemplates";
 
 export type { TemplateConfig, TemplateCategory, Decoration, Anchor, Paint } from "./types";
 export { TEMPLATE_CATEGORIES } from "./types";
@@ -300,7 +301,9 @@ const paskongPinoy: TemplateConfig = {
   caption: { font: "script", color: "#9E2B2B", dateColor: "#3F6B4A", defaultText: "Maligayang Pasko!" },
 };
 
+/** Main (featured) templates first, then the rest of the collection. */
 export const TEMPLATES: readonly TemplateConfig[] = [
+  ...FIESTA_TEMPLATES,
   paskongPinoy,
   banderitas,
   mariaClara,

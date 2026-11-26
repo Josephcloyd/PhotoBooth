@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Great_Vibes, Nunito, Playfair_Display } from "next/font/google";
+import { Great_Vibes, Nunito, Playfair_Display, Special_Elite } from "next/font/google";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { ServiceWorkerRegister } from "@/components/site/ServiceWorkerRegister";
+import { SplashScreen } from "@/components/site/SplashScreen";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -17,6 +19,16 @@ const greatVibes = Great_Vibes({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  // Preloaded: the brand wordmark on the loading screen uses it.
+});
+
+// Typewriter lettering for the Bario Fiesta templates ("BY: GETLAUNCH.PH", captions)
+const specialElite = Special_Elite({
+  variable: "--font-special-elite",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  preload: false,
 });
 
 const nunito = Nunito({
@@ -58,8 +70,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${playfair.variable} ${greatVibes.variable} ${nunito.variable} h-full antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${playfair.variable} ${greatVibes.variable} ${specialElite.variable} ${nunito.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <SplashScreen />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-cream"
@@ -71,6 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

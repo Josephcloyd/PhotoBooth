@@ -8,7 +8,7 @@ import { FAQS } from "@/lib/site";
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Is Fiesta Booth free? Are photos saved anywhere? How do I get an e-copy or print my strip? Answers to common questions about our online photobooth.",
+    "Is Barrio Fiesta Booth free? Are photos saved anywhere? How do I get an e-copy or print my strip? Answers to common questions about our online photobooth.",
   alternates: { canonical: "/faq" },
 };
 

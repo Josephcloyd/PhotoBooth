@@ -5,15 +5,23 @@ import type { BoothAction, BoothState } from "@/lib/booth/reducer";
 import { getLayout } from "@/lib/layouts";
 import { getTemplate } from "@/lib/templates";
 import { loadStripAssets } from "@/lib/canvas/assets";
-import { composeStrip } from "@/lib/canvas/composeStrip";
+import { renderStrip, type EventLogo } from "@/lib/canvas/composeStrip";
 import { canvasToBlob, downloadBlob, twoUpSheet } from "@/lib/canvas/exporters";
 import { canShareFiles, photosZip, shareFiles, stripJpeg, stripPng } from "@/lib/ecopy";
+import { stripGif } from "@/lib/ecopy/gif";
+import { useLang } from "@/lib/i18n/useLang";
 import { Button } from "@/components/ui/Button";
 
 interface EcopyPanelProps {
   state: BoothState;
   dispatch: Dispatch<BoothAction>;
+  /** Caption as it appears on the strip (guest text or event name). */
+  caption: string;
   dateText: string | null;
+  logo?: EventLogo | null;
+  topLine?: string;
+  /** Event mode: replaces "Take another" with a one-tap reset for the next guest. */
+  onNextGuest?: () => void;
 }
 
 const noopSubscribe = () => () => undefined;
@@ -24,15 +32,17 @@ function probeShare(): boolean {
   return shareProbe;
 }
 
-type Job = "png" | "jpg" | "zip" | "share" | "print" | null;
+type Job = "png" | "jpg" | "zip" | "gif" | "share" | "print" | null;
 
 interface PrintJob {
   url: string;
   size: string;
 }
 
-export function EcopyPanel({ state, dispatch, dateText }: EcopyPanelProps) {
+export function EcopyPanel({ state, dispatch, caption, dateText, logo = null, topLine = "", onNextGuest }: EcopyPanelProps) {
+  const { t } = useLang();
   const layout = getLayout(state.layoutId ?? "4-portrait");
+  const template = getTemplate(state.templateSlug ?? "banderitas");
   const [job, setJob] = useState<Job>(null);
   const [status, setStatus] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -53,28 +63,32 @@ export function EcopyPanel({ state, dispatch, dateText }: EcopyPanelProps) {
 
   async function renderFull(): Promise<HTMLCanvasElement> {
     const assets = await loadStripAssets();
-    return composeStrip({
+    return renderStrip({
       layout,
-      template: getTemplate(state.templateSlug ?? "banderitas"),
+      template,
       photos: state.photos,
       filterId: state.filterId,
-      caption: state.caption,
+      caption,
       dateText,
       hearts: state.hearts,
       scale: 1,
       assets,
+      logo,
+      stickers: state.stickers,
+      borderColor: state.borderColor,
+      topLine,
     });
   }
 
   async function run(kind: Exclude<Job, null>, task: () => Promise<string>) {
     setJob(kind);
     setError(null);
-    setStatus("Preparing your e-copy…");
+    setStatus(t("eco.working"));
     try {
       setStatus(await task());
     } catch (err: unknown) {
       setStatus("");
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(err instanceof Error && err.message ? err.message : t("eco.error"));
     } finally {
       setJob(null);
     }
@@ -84,32 +98,40 @@ export function EcopyPanel({ state, dispatch, dateText }: EcopyPanelProps) {
     run("png", async () => {
       const file = await stripPng(await renderFull());
       downloadBlob(file, file.name);
-      return "Saved the full-quality PNG (300 DPI, print-ready).";
+      return t("eco.savedPng");
     });
 
   const downloadJpg = () =>
     run("jpg", async () => {
       const file = await stripJpeg(await renderFull());
       downloadBlob(file, file.name);
-      return "Saved a phone-friendly JPG, easy to send on Messenger or Viber.";
+      return t("eco.savedJpg");
     });
 
   const downloadZip = () =>
     run("zip", async () => {
       const file = await photosZip(state.photos, state.filterId);
       downloadBlob(file, file.name);
-      return "Saved a ZIP of your individual photos.";
+      return t("eco.savedZip");
+    });
+
+  const downloadGif = () =>
+    run("gif", async () => {
+      const { fonts } = await loadStripAssets();
+      const file = await stripGif({ layout, template, photos: state.photos, filterId: state.filterId, caption, fonts });
+      downloadBlob(file, file.name);
+      return t("eco.savedGif");
     });
 
   const share = () =>
     run("share", async () => {
       const file = await stripJpeg(await renderFull());
-      const result = await shareFiles([file], "Made at Fiesta Booth 🎉");
+      const result = await shareFiles([file], "Made at Barrio Fiesta Booth 🎉");
       if (result === "unsupported") {
         downloadBlob(file, file.name);
-        return "Sharing isn't available here, so we downloaded the JPG instead.";
+        return t("eco.shareFallback");
       }
-      return result === "shared" ? "Shared! 🎉" : "";
+      return result === "shared" ? t("eco.shared") : "";
     });
 
   const doPrint = () =>
@@ -120,41 +142,46 @@ export function EcopyPanel({ state, dispatch, dateText }: EcopyPanelProps) {
       const blob = await canvasToBlob(canvas, "image/png");
       const size = useTwoUp ? "4in 6in" : layout.inches === "2x6" ? "2in 6in" : layout.orientation === "portrait" ? "4in 6in" : "6in 4in";
       setPrint({ url: URL.createObjectURL(blob), size });
-      return "Opening the print dialog… Choose borderless 4×6 photo paper for best results.";
+      return t("eco.printing");
     });
 
   const busy = job !== null;
+  const label = (kind: Exclude<Job, null>, text: string) => (job === kind ? t("eco.preparing") : text);
+
   return (
     <section aria-labelledby="ecopy-heading" className="rounded-3xl border-2 border-gold/50 bg-gradient-to-br from-paper to-gold-soft/50 p-5 shadow-card">
       <h3 id="ecopy-heading" className="font-display text-xl font-semibold text-plum">
-        Get your <span className="font-script text-3xl font-normal text-terracotta-deep">e-copy</span>
+        {t("eco.get")} <span className="font-script text-3xl font-normal text-terracotta-deep">{t("eco.ecopy")}</span>
       </h3>
-      <p className="mt-1 text-sm text-plum-soft">Made right here on your device. Nothing is uploaded.</p>
+      <p className="mt-1 text-sm text-plum-soft">{t("eco.note")}</p>
 
       <div className="mt-4 grid gap-2.5">
         <Button onClick={downloadPng} disabled={busy} className="w-full">
-          <DownloadIcon /> {job === "png" ? "Preparing…" : "Download PNG · full quality"}
+          <DownloadIcon /> {label("png", t("eco.png"))}
         </Button>
         {shareSupported && (
           <Button variant="secondary" onClick={share} disabled={busy} className="w-full">
-            <ShareIcon /> {job === "share" ? "Preparing…" : "Share to Messenger, email…"}
+            <ShareIcon /> {label("share", t("eco.share"))}
           </Button>
         )}
-        <div className="grid grid-cols-2 gap-2.5">
-          <Button variant="secondary" size="sm" onClick={downloadJpg} disabled={busy}>
-            {job === "jpg" ? "Preparing…" : "Phone JPG"}
+        <div className="grid grid-cols-3 gap-2">
+          <Button variant="secondary" size="sm" onClick={downloadJpg} disabled={busy} className="px-2">
+            {label("jpg", t("eco.jpg"))}
           </Button>
-          <Button variant="secondary" size="sm" onClick={downloadZip} disabled={busy}>
-            {job === "zip" ? "Zipping…" : "Photos (ZIP)"}
+          <Button variant="secondary" size="sm" onClick={downloadGif} disabled={busy} className="px-2">
+            {label("gif", t("eco.gif"))}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={downloadZip} disabled={busy} className="px-2">
+            {label("zip", t("eco.zip"))}
           </Button>
         </div>
         <Button variant="secondary" size="sm" onClick={doPrint} disabled={busy} className="w-full">
-          <PrintIcon /> {job === "print" ? "Preparing…" : "Print"}
+          <PrintIcon /> {label("print", t("eco.print"))}
         </Button>
         {layout.printTwoUp && (
           <label className="flex cursor-pointer items-center gap-2 px-1 text-sm text-plum">
             <input type="checkbox" checked={twoUp} onChange={(e) => setTwoUp(e.target.checked)} className="h-4 w-4 accent-terracotta-deep" />
-            Print 2 strips on one 4×6 sheet
+            {t("eco.twoUp")}
           </label>
         )}
       </div>
@@ -167,28 +194,28 @@ export function EcopyPanel({ state, dispatch, dateText }: EcopyPanelProps) {
           {error}
         </p>
       )}
-      {!shareSupported && (
-        <p className="mt-2 text-xs leading-relaxed text-plum-soft">
-          Tip: open the booth on your phone to share straight to Messenger, Viber or AirDrop.
-        </p>
-      )}
+      {!shareSupported && <p className="mt-2 text-xs leading-relaxed text-plum-soft">{t("eco.tipPhone")}</p>}
 
       <div className="mt-4 border-t border-plum/10 pt-4">
-        {confirmReset ? (
-          <div className="flex flex-col gap-2" role="group" aria-label="Confirm taking another strip">
-            <p className="text-sm text-plum">Start a new strip? These photos will be cleared from the booth.</p>
+        {onNextGuest ? (
+          <Button size="lg" onClick={onNextGuest} className="w-full">
+            {t("eco.nextGuest")}
+          </Button>
+        ) : confirmReset ? (
+          <div className="flex flex-col gap-2" role="group" aria-label={t("eco.takeAnother")}>
+            <p className="text-sm text-plum">{t("eco.confirmReset")}</p>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => dispatch({ type: "takeAnother" })}>
-                Yes, take another
+                {t("eco.yesAnother")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>
-                Keep these
+                {t("eco.keep")}
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="ghost" size="sm" onClick={() => setConfirmReset(true)} className="w-full">
-            ↺ Take another
+            {t("eco.takeAnother")}
           </Button>
         )}
       </div>

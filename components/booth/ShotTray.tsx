@@ -29,7 +29,7 @@ export function ShotTray({ layoutId, photos, activeIndex }: ShotTrayProps) {
           {p ? (
             <PhotoThumb photo={p} width={w} height={h} label={`Shot ${i + 1}`} />
           ) : (
-            <span className="flex h-full w-full items-center justify-center bg-paper text-xs font-bold text-plum/50">
+            <span className="flex h-full w-full items-center justify-center bg-paper text-xs font-bold text-plum-soft">
               <span className="sr-only">Shot </span>
               {i + 1}
               <span className="sr-only"> not taken yet</span>

@@ -1,10 +1,10 @@
-# Fiesta Booth
+# Barrio Fiesta Booth
 
 An online photobooth with a Filipino fiesta theme. Visitors pick a photo layout and a hand-painted template, take photos with their webcam or phone camera, apply a filter, and download, share or print the finished strip.
 
 Everything runs in the browser. There's no sign-up, no backend and no uploads. Photos never leave the visitor's device.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Canvas 2D · Vitest · Playwright
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion (booth countdown, lazy-loaded) · Canvas 2D + Web Worker filters · Vitest · Playwright + axe
 
 ---
 
@@ -45,6 +45,21 @@ Run `npx vercel` and open the preview URL on your phone. It has real HTTPS, so t
 | `npm run test:e2e` | Playwright end-to-end tests using Chromium's fake webcam (builds first) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run motifs` | Re-export `public/assets/motifs/*.svg` and `public/assets/samples/*.svg` |
+| `npm run art` | Rasterize motifs to WebP and make the paper-grain tile, for fast marketing pages |
+| `npm run showcase` | Re-render the pre-made template sample strips (needs `npm run dev` running; set `SHOWCASE_URL` if not on port 3000) |
+| `npm run phone` | HTTPS link for testing the camera on a phone over Wi‑Fi (see above) |
+| `node scripts/lighthouse.mjs` | Lighthouse audit (median of 3 runs) against `next start -p 3123` |
+
+## Features at a glance
+
+- **Booth:** 6 layouts and 14 templates. The 4 **main** templates (*Bario Fiesta*, *Maskara Fiesta*, *Simpleng Pista*, *Sayawan*) come first, followed by the seasonal *Paskong Pinoy* and the rest. Also: 4 filters baked into exports, retake-one-shot, caption and date stamp.
+- **Border colours:** guests can recolour the strip border with 8 greens, Olive Green or Sage Green, or keep the template default.
+- **E-copies:** 300 DPI PNG, phone JPG, animated GIF, ZIP of the shots, the phone's share sheet, and print (including two 2×6 strips on one 4×6 sheet).
+- **Stickers:** drag them onto the strip (or move them with the arrow keys); they're baked in on export.
+- **Keeps your strip if the page reloads:** saved on the device for 24 hours, and offered back as "Continue your strip?". Never used in event mode.
+- **Event (kiosk) mode** at `/event`: the host sets the event name, hashtag, logo and an optional top-line credit (e.g. "BY: GETLAUNCH.PH"), then shares a link. Each guest picks their own layout and template. The booth then runs full screen, keeps the screen awake, starts with Space or a Bluetooth clicker, has an optional selfie light, and resets itself for the next guest after inactivity.
+- **Taglish toggle** for all guest-facing booth text.
+- **Works offline** after the first visit (service worker), and can be installed to the home screen.
 
 ---
 
@@ -113,7 +128,11 @@ All files are generated on the device. Nothing is uploaded.
    - `foreground(p)`: drawn over the photos (borders, film edges, `scatter()` doodles that avoid faces).
    - `caption`: font (`script`, `serif` or `sans`), color and default text.
 3. Add it to the `TEMPLATES` array. It appears on the Templates page, in the booth and in the carousel automatically.
-4. Check all six layouts at **`/dev/matrix`** (dev server only). Then run `npm test`, which verifies that every motif exists and that header and footer decorations fit in every layout.
+4. Check all six layouts at **`/dev/matrix`** (dev server only).
+5. With `npm run dev` running, run `npm run showcase` to make its sample images for the home and Templates pages. If you added or changed a motif, run `npm run motifs && npm run art` first.
+6. Run `npm test`. It verifies that every motif exists, that header and footer decorations fit in every layout, and that the template has its showcase images.
+
+Seasonal templates can set `badge` (e.g. `"New · Pasko"`) to get a ribbon on their cards.
 
 ### Add or edit a motif (SVG art)
 
@@ -144,4 +163,7 @@ Motifs are original watercolor-style SVGs written in code in `lib/templates/moti
 
 - Unit tests (`tests/unit`) cover the pure logic: layout geometry, cover-crop maths, every filter, template and anchor fitting, and the booth state machine.
 - End-to-end tests (`tests/e2e`) run Chromium with `--use-fake-device-for-media-stream`. They take a full 4-shot strip, retake one shot, check that exported PNGs are exactly 600×1800 and 1800×1200, check the JPG and ZIP e-copies, the template deep link, the camera-denied → upload fallback, rejected uploads, the FAQ keyboard behaviour, the mobile menu, the 404 page and the SEO files.
-- `scripts/qa-matrix.mjs` and `scripts/qa-booth.mjs` take visual QA screenshots against a running dev server.
+- `tests/e2e/mobile.spec.ts` runs on an emulated Pixel 7 (Chrome) and iPhone 14 (WebKit): tap targets, no sideways scrolling, the camera flow, the camera-unavailable state, and the upload fallback.
+- `tests/e2e/enhancements.spec.ts` covers session resume, event mode (setup → camera → branded export → next guest), the idle reset (with a fake clock), stickers, the GIF, the Taglish toggle, the selfie light, offline mode, and the before/after slider.
+- `tests/e2e/a11y.spec.ts` runs axe (WCAG 2.2 AA) on every page and the main booth states; serious or critical issues fail the build.
+- `scripts/qa-*.mjs` take visual QA screenshots; `scripts/lighthouse.mjs` and `scripts/lighthouse-diagnose.mjs` measure performance.

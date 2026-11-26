@@ -49,7 +49,10 @@ export function TemplateStep({ layoutId, selected, onSelect }: TemplateStepProps
               </span>
               <span className="w-full">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="font-display text-base font-semibold text-plum">{t.name}</span>
+                  <span className="font-display text-base font-semibold text-plum">
+                    {t.name}
+                    {t.badge && <span className="ml-1.5 inline-block rounded-full bg-[#B23A3A] px-2 py-0.5 align-middle font-sans text-[0.6rem] font-bold text-cream">{t.badge}</span>}
+                  </span>
                   <span className="rounded-full bg-cream px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-plum-soft">
                     {t.category}
                   </span>

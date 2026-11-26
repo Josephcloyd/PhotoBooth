@@ -58,3 +58,23 @@ describe("restore action", () => {
     expect(s).toEqual(restored);
   });
 });
+
+describe("session meta: stickers", () => {
+  test("keeps valid stickers and rejects bad ones", () => {
+    let s = capturedState();
+    s = boothReducer(s, { type: "addSticker", motif: "heart", id: "h1" });
+    const meta = toSessionMeta(s, 0);
+    expect(parseSessionMeta(meta, 1)?.stickers).toHaveLength(1);
+    expect(parseSessionMeta({ ...meta, stickers: [{ ...meta.stickers[0], motif: "church" }] }, 1)).toBeNull();
+    expect(parseSessionMeta({ ...meta, stickers: [{ ...meta.stickers[0], x: 4 }] }, 1)).toBeNull();
+    const { stickers: _omit, ...legacy } = meta;
+    void _omit;
+    expect(parseSessionMeta(legacy, 1)?.stickers).toEqual([]);
+  });
+
+  test("rejects a wrong version and future timestamps", () => {
+    const meta = toSessionMeta(capturedState(), 0);
+    expect(parseSessionMeta({ ...meta, version: 2 }, 1)).toBeNull();
+    expect(parseSessionMeta({ ...meta, savedAt: 10_000_000 }, 0)).toBeNull();
+  });
+});

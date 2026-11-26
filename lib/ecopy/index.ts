@@ -65,7 +65,7 @@ export type ShareResult = "shared" | "cancelled" | "unsupported";
 export async function shareFiles(files: File[], text: string): Promise<ShareResult> {
   if (!canShareFiles(files)) return "unsupported";
   try {
-    await navigator.share({ files, title: "My Fiesta Booth photo strip", text });
+    await navigator.share({ files, title: "My Barrio Fiesta Booth photo strip", text });
     return "shared";
   } catch (err: unknown) {
     if (err instanceof DOMException && err.name === "AbortError") return "cancelled";

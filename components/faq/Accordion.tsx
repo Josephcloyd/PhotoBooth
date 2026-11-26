@@ -1,15 +1,18 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 interface AccordionProps {
   items: ReadonlyArray<{ q: string; a: string }>;
 }
 
+/**
+ * Accessible accordion. The open/close height animation uses the CSS
+ * grid-rows trick (0fr → 1fr), so no animation library is needed; closed
+ * panels are `inert` so their text can't be tabbed to or read out.
+ */
 export function Accordion({ items }: AccordionProps) {
   const [open, setOpen] = useState<number | null>(0);
-  const reduce = useReducedMotion();
   const base = useId();
   return (
     <div className="divide-y divide-plum/10 rounded-[2rem] border border-plum/10 bg-paper shadow-card">
@@ -37,22 +40,17 @@ export function Accordion({ items }: AccordionProps) {
                 </span>
               </button>
             </h2>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={btnId}
-                  initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                  exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="overflow-hidden"
-                >
-                  <p className="px-6 pb-6 leading-relaxed text-plum-soft">{item.a}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={btnId}
+              inert={!isOpen}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+            >
+              <div className="overflow-hidden">
+                <p className="px-6 pb-6 leading-relaxed text-plum-soft">{item.a}</p>
+              </div>
+            </div>
           </div>
         );
       })}

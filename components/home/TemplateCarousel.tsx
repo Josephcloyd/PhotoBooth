@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { TEMPLATES } from "@/lib/templates";
-import { SampleStrip } from "@/components/strip/SampleStrip";
+import { StaticStrip } from "@/components/strip/StaticStrip";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -36,10 +36,11 @@ export function TemplateCarousel() {
               className="group flex w-[11.5rem] flex-col items-center gap-3 rounded-3xl p-3 transition-colors hover:bg-paper"
             >
               <span className="rounded-md bg-paper p-1 shadow-card transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-1.5deg]">
-                <SampleStrip layoutId="4-portrait" templateSlug={t.slug} filterId={t.recommendedFilter} width={150} alt={`${t.name} sample strip`} />
+                <StaticStrip slug={t.slug} layout="4-portrait" width={150} alt={`${t.name} sample strip`} />
               </span>
               <span className="text-center">
                 <span className="block font-display text-lg font-semibold text-plum">{t.name}</span>
+                {t.badge && <span className="mb-1 inline-block rounded-full bg-[#B23A3A] px-2 py-0.5 text-[0.65rem] font-bold text-cream">{t.badge}</span>}
                 <span className="text-xs font-bold uppercase tracking-widest text-plum-soft">{t.category}</span>
               </span>
             </Link>

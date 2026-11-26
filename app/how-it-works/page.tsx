@@ -9,7 +9,7 @@ import type { MotifId } from "@/lib/templates/motifs";
 export const metadata: Metadata = {
   title: "How It Works & Photo Tips",
   description:
-    "How to use Fiesta Booth, plus tips for great photobooth pictures: lighting, distance, framing, and printing your strip on 4×6 or 2×6 photo paper.",
+    "How to use Barrio Fiesta Booth, plus tips for great photobooth pictures: lighting, distance, framing, and printing your strip on 4×6 or 2×6 photo paper.",
   alternates: { canonical: "/how-it-works" },
 };
 
@@ -110,7 +110,7 @@ export default function HowItWorksPage() {
         <div className="mt-10 overflow-x-auto rounded-3xl border border-plum/10 bg-paper/80 p-6 shadow-card">
           <table className="w-full min-w-[32rem] text-left text-sm">
             <caption className="mb-3 text-left font-display text-xl font-semibold text-plum">Print sizes at a glance</caption>
-            <thead className="text-xs uppercase tracking-wider text-plum/60">
+            <thead className="text-xs uppercase tracking-wider text-plum-soft">
               <tr>
                 <th scope="col" className="py-2">Layout</th>
                 <th scope="col">Portrait</th>

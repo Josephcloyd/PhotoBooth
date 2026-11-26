@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BoothApp } from "@/components/booth/BoothApp";
+import { BoothApp, BoothFallback } from "@/components/booth/BoothApp";
 
 export const metadata: Metadata = {
   title: "Open the Booth",
@@ -10,8 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function BoothPage() {
+  // The booth reads ?template= / event links on the client; until then the
+  // fallback shows the same first screen, fully rendered.
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-24 text-center font-display text-xl text-plum">Setting up the booth…</div>}>
+    <Suspense fallback={<BoothFallback />}>
       <BoothApp />
     </Suspense>
   );

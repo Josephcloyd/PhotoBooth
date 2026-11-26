@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { NAV_LINKS } from "@/lib/site";
+import { NAV_LINKS, SITE } from "@/lib/site";
+import { PoweredBy } from "./PoweredBy";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -17,7 +18,7 @@ export function Footer() {
         <nav aria-label="Footer">
           <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-plum">Explore</h2>
           <ul className="mt-3 space-y-2 text-sm">
-            {[...NAV_LINKS, { href: "/booth", label: "Open the Booth" }].map((l) => (
+            {[...NAV_LINKS, { href: "/event", label: "Event mode (hosts)" }, { href: "/booth", label: "Open the Booth" }].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-plum-soft underline-offset-4 hover:text-terracotta-deep hover:underline">
                   {l.label}
@@ -39,8 +40,11 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <div className="border-t border-plum/10 py-5 text-center text-xs text-plum-soft">
-        © {new Date().getFullYear()} Fiesta Booth · Made with <span aria-label="love">♥</span> and a lot of banderitas
+      <div className="flex flex-col items-center gap-2 border-t border-plum/10 py-5 text-center text-xs text-plum-soft">
+        <p>
+          © {new Date().getFullYear()} {SITE.name} · Made with <span aria-label="love">♥</span> and a lot of banderitas
+        </p>
+        <PoweredBy />
       </div>
     </footer>
   );
